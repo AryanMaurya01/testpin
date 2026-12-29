@@ -10,6 +10,7 @@
   const origBtn = (pg, text) => `<button type="button" data-original="${pg}">${text}</button>`;
   const getDone = () => { try { return JSON.parse(store.get("pp-done")) || []; } catch { return []; } };
   const star = `<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7.500.6-5.700 4.900 1.800 7.300L12 17.800 5.400 21.800l1.800-7.300L1.500 9.600 9 9z"/></svg>`;
+  const lock = `<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
   const logo = `<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M11 1V35M18 1V35M25 1V35M1 11H35M1 18H35M1 25H35" stroke="#d9a520" stroke-width="3"/><rect x="5" y="5" width="26" height="26" rx="3" fill="#fff" stroke="#102242" stroke-width="3"/><text x="18" y="23" text-anchor="middle" font-family="Consolas,monospace" font-weight="700" font-size="14" fill="#102242">{}</text></svg>`;
 
   function hub() {
@@ -17,10 +18,11 @@
     const start = next < 0 ? "Read pillar 1 again" : done.length ? `Continue with pillar ${next + 1}` : "Start with pillar 1";
     return `<main id="main" class="wrap hub">
       <div class="hero"><div><h1>${esc(R.title)}</h1><p>${esc(R.tagline)}</p>
-        <div class="cta"><a class="primary" href="${R.pillars[Math.max(0, next)].slug}.html">${start}</a>${origBtn(1, "View handwritten original")}<button type="button" data-download>Download PDF, ${R.original.price}</button></div>
+        <div class="cta"><a class="primary" href="${R.pillars[Math.max(0, next)].slug}.html">${start}</a>${origBtn(1, "View handwritten original")}</div>
+        <button type="button" class="text" data-download>Download the PDF, ${R.original.price}</button>
         <p class="count">${done.length ? `${done.length} of 9 pillars done. Finished pillars light up on the chip.` : "Pass a pillar's quiz and it lights up on the chip."}</p></div>
         ${D.wheel(R.pillars, done)}</div>
-      <section><h2>The 9 pillars</h2><ol class="cards">${R.pillars.map((p, i) => `<li><a href="${p.slug}.html">
+      <section><h2>The 9 pillars</h2><ol class="cards">${R.pillars.map((p, i) => `<li><a href="${p.slug}.html"${done.includes(p.slug) ? ' class="done"' : ""}>
         <h3><span class="n">${i + 1}</span>${esc(p.title)}</h3><p>${esc(p.intro)}</p><span class="meta">${p.topics.length} topics, ${minutes(p)}${done.includes(p.slug) ? ', <strong class="use">done</strong>' : ""}</span></a></li>`).join("")}</ol></section>
       <section><h2>About this roadmap</h2><div class="about">${R.intro.map(s => `<div><h3>${esc(s.heading)}</h3>${
         s.list ? `<ul>${s.list.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : s.paras.map(x => `<p>${esc(x)}</p>`).join("")}</div>`).join("")}</div></section>
@@ -189,7 +191,7 @@
         <button type="button" class="primary v-dl" data-act="download">Download PDF${paid ? "" : `, ${O.price}`}</button>
         <button type="button" data-act="prev" aria-label="Previous page">←</button><button type="button" data-act="next" aria-label="Next page">→</button><button type="button" data-act="close">Close</button></div>
       <div class="v-body"><div class="v-thumbs">${Array.from({ length: O.totalPages }, (_, i) => i + 1).map(n =>
-        `<button type="button" data-go="${n}" aria-label="Page ${n}${open(n) ? "" : ", locked"}"><img loading="lazy" src="${scan(n)}" alt=""><span>${n}${open(n) ? "" : " 🔒"}</span></button>`).join("")}</div>
+        `<button type="button" data-go="${n}" aria-label="Page ${n}${open(n) ? "" : ", locked"}"><img loading="lazy" src="${scan(n)}" alt=""><span>${n}${open(n) ? "" : lock}</span></button>`).join("")}</div>
         <div class="v-stage" tabindex="0" aria-label="Page"></div></div>`;
     show(cur);
   }
