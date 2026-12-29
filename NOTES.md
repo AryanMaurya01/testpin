@@ -16,6 +16,7 @@ Open `site/index.html` in a browser. No install or build step.
 - "Reset test purchase" in the viewer brings the payment step back, for demos.
 - It is not real protection. The scans and the PDF are ordinary files in `site/`, so anyone with the address can open them. Going live needs a payment provider and a server that sends them only after payment.
 - Opened by double-click, some browsers show the PDF in a new tab instead of saving it. Through a server it downloads.
+- After changing a `.js` or `.css` file, raise `?v=2` in the HTML files, so browsers do not keep the old copy.
 
 ## Quiz and search
 - The quiz questions are new. They were written from the article text and are not in the handwritten PDF, so PinAndPaper should read them once.

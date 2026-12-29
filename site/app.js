@@ -190,8 +190,8 @@
         ${paid ? '<button type="button" data-act="reset">Reset test purchase</button>' : ""}
         <button type="button" class="primary v-dl" data-act="download">Download PDF${paid ? "" : `, ${O.price}`}</button>
         <button type="button" data-act="prev" aria-label="Previous page">←</button><button type="button" data-act="next" aria-label="Next page">→</button><button type="button" data-act="close">Close</button></div>
-      <div class="v-body"><div class="v-thumbs">${Array.from({ length: O.totalPages }, (_, i) => i + 1).map(n =>
-        `<button type="button" data-go="${n}" aria-label="Page ${n}${open(n) ? "" : ", locked"}"><img loading="lazy" src="${scan(n)}" alt=""><span>${n}${open(n) ? "" : lock}</span></button>`).join("")}</div>
+      <div class="v-body"><div class="v-thumbs">${Array.from({ length: paid ? O.totalPages : O.freePages }, (_, i) => i + 1).map(n =>
+        `<button type="button" data-go="${n}" aria-label="Page ${n}"><img loading="lazy" src="${scan(n)}" alt=""><span>${n}</span></button>`).join("")}${paid ? "" : `<button type="button" class="more" data-go="${O.freePages + 1}">${lock}<span>${O.totalPages - O.freePages} more pages</span></button>`}</div>
         <div class="v-stage" tabindex="0" aria-label="Page"></div></div>`;
     show(cur);
   }
@@ -199,11 +199,11 @@
     clearTimeout(paying);
     cur = Math.min(O.totalPages, Math.max(1, n));
     const stage = dlg.querySelector(".v-stage");
-    dlg.querySelector("#v-title").textContent = `Page ${cur} of ${O.totalPages}`;
+    dlg.querySelector("#v-title").textContent = open(cur) ? `Page ${cur} of ${O.totalPages}` : `${O.freePages} of ${O.totalPages} pages are free`;
     dlg.querySelector('[data-act="prev"]').disabled = cur === 1;
-    dlg.querySelector('[data-act="next"]').disabled = cur === O.totalPages;
+    dlg.querySelector('[data-act="next"]').disabled = cur === O.totalPages || !open(cur);
     dlg.querySelectorAll("[data-go]").forEach(b => {
-      const on = +b.dataset.go === cur; b.toggleAttribute("aria-current", on);
+      const on = +b.dataset.go === (open(cur) ? cur : O.freePages + 1); b.toggleAttribute("aria-current", on);
       if (on) { const s = b.parentNode; s.scrollTo({ top: b.offsetTop - s.clientHeight / 2 + 60, left: b.offsetLeft - s.clientWidth / 2 + 30 }); }
     });
     stage.classList.remove("has-panel");
@@ -237,7 +237,7 @@
       <button type="button" class="plain" data-act="back">Cancel</button>`);
   const setPaid = on => { paid = on; store.set("pp-paid", on ? "1" : "0"); drawViewer(); };
   const acts = {
-    close: () => dlg.close(), prev: () => show(cur - 1), next: () => show(cur + 1), back: () => show(cur), free: () => show(O.freePages), download,
+    close: () => dlg.close(), prev: () => show(open(cur) ? cur - 1 : O.freePages), next: () => { if (open(cur)) show(cur + 1); }, back: () => show(cur), free: () => show(O.freePages), download,
     pay: b => { b.disabled = true; b.textContent = "Processing…"; paying = setTimeout(() => { setPaid(true); download(); }, 900); },
     reset: () => setPaid(false)
   };
@@ -252,6 +252,6 @@
   dlg.addEventListener("close", () => clearTimeout(paying));
   dlg.addEventListener("keydown", e => {
     if (e.target.type === "radio") return;
-    if (e.key === "ArrowRight") show(cur + 1); else if (e.key === "ArrowLeft") show(cur - 1);
+    if (e.key === "ArrowRight") acts.next(); else if (e.key === "ArrowLeft") acts.prev();
   });
 })();
